@@ -48,6 +48,6 @@ constexpr char NTP_SERVIDOR[] = "192.168.x.x";
 constexpr char FUSO_HORARIO[] = "<-03>3";  // America/Sao_Paulo, sem horario de verao
 constexpr uint32_t CICLOS_ENTRE_SINCRONIZACOES = 60;
 
-constexpr char VERSAO_FIRMWARE[] = "1.6.0";
+constexpr char VERSAO_FIRMWARE[] = "1.6.1";
 
 }  // namespace Config

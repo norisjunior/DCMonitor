@@ -85,7 +85,10 @@ void iniciarWifi() {
   // nome padrao do fabricante, repetido em todas.
   WiFi.setHostname(Comunicacao::idDispositivo);
 
-  Serial.printf("[INFO] Conectando ao Wi-Fi %s...\n", Config::WIFI_SSID);
+  // O MAC vai em toda partida, nao so no boot a frio: quem abre o monitor
+  // com a placa ja em ciclo o ve no proximo despertar.
+  Serial.printf("[INFO] Conectando ao Wi-Fi %s (MAC %s)...\n",
+                Config::WIFI_SSID, Comunicacao::macWifi);
   WiFi.begin(Config::WIFI_SSID, Config::WIFI_PASSWORD);
 }
 
@@ -136,7 +139,8 @@ void sincronizarHorario() {
 void instrucoesCredencial() {
   Serial.println();
   Serial.println("[CREDENCIAL] Este dispositivo ainda não tem senha MQTT.");
-  Serial.printf("[CREDENCIAL] ID: %s\n", Comunicacao::idDispositivo);
+  Serial.printf("[CREDENCIAL] ID: %s | MAC: %s\n", Comunicacao::idDispositivo,
+                Comunicacao::macWifi);
   Serial.println("[CREDENCIAL] Gere a senha na página /admin/ do DCMonitor e "
                  "cole aqui a linha indicada, no formato:");
   Serial.printf("credencial %s <senha>\n", Comunicacao::idDispositivo);
@@ -354,8 +358,9 @@ void setup() {
   if (!despertouDoSono) {
     Serial.printf("\n[INFO] DCMonitor %s iniciado; motivo do reset=%d.\n",
                   Config::VERSAO_FIRMWARE, esp_reset_reason());
-    Serial.printf("[INFO] Dispositivo: %s | DHT22: GPIO %u\n",
-                  Comunicacao::idDispositivo, Config::PINO_DHT);
+    Serial.printf("[INFO] Dispositivo: %s | MAC: %s | DHT22: GPIO %u\n",
+                  Comunicacao::idDispositivo, Comunicacao::macWifi,
+                  Config::PINO_DHT);
   }
 
   if (!Credencial::carregar(Comunicacao::senhaMqtt,
