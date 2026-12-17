@@ -11,6 +11,7 @@ Mantido pela skill `documentation`.
 ### Adicionado
 
 - `docs/GUIA_TESTE_WSL.html` — lista marcável para testar a stack com TLS numa máquina WSL antes do servidor; referenciada em `docs/TESTING_LOCAL.md`
+- `docs/GUIA_OPERACAO.html` — referência rápida de operação (endereços, logins e tarefas do dia a dia), com chave entre o teste no WSL e o servidor; referenciada no `README.md`
 
 ### Corrigido
 

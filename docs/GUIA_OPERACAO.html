@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DCMonitor · Operação</title>
+<style>
+  :root {
+    --bg: #f3f6f7; --surface: #ffffff; --ink: #14212a; --muted: #566874; --line: #d6dfe4;
+    --accent: #0b6a86; --accent-soft: #e1f0f5; --ok: #1e7a4c;
+    --warn: #9a5b00; --warn-soft: #fbf0dc; --bad: #a3262a; --bad-soft: #f8e3e3; --code: #ebf0f2;
+    --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0e151a; --surface: #162028; --ink: #e2ebef; --muted: #93a6b2; --line: #2a3944;
+      --accent: #5bb8d4; --accent-soft: #15313b; --ok: #62c391;
+      --warn: #e3a54c; --warn-soft: #36280f; --bad: #ef8b8b; --bad-soft: #3a1c1d; --code: #1d2a33;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 "Segoe UI", system-ui, sans-serif; }
+  .topo { position: sticky; top: 0; z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); }
+  .topo-in { max-width: 960px; margin: 0 auto; padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+  .topo h1 { font-size: 1.05rem; margin: 0; flex: 1 1 240px; }
+  .ambiente { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .ambiente button { font: 600 .85rem/1 "Segoe UI", sans-serif; padding: 8px 14px; border: 0; background: var(--surface); color: var(--muted); cursor: pointer; }
+  .ambiente button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  main { max-width: 960px; margin: 0 auto; padding: 20px 16px 80px; display: grid; gap: 22px; }
+  .intro { color: var(--muted); max-width: 75ch; margin: 0; }
+  section.bloco { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  section.bloco > h2 { margin: 0; font-size: 1.05rem; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .corpo { padding: 14px 18px; display: grid; gap: 10px; min-width: 0; }
+  .tabela { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; }
+  tr:last-child td { border-bottom: 0; }
+  code { font-family: var(--mono); font-size: .88em; background: var(--code); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+  .v { color: var(--accent); font-weight: 600; }
+  details.tarefa { border-bottom: 1px solid var(--line); }
+  details.tarefa:last-child { border-bottom: 0; }
+  details.tarefa > summary { cursor: pointer; padding: 12px 18px; font-weight: 600; list-style: none; display: flex; gap: 10px; align-items: baseline; }
+  details.tarefa > summary::-webkit-details-marker { display: none; }
+  details.tarefa > summary::before { content: "▸"; color: var(--accent); font-family: var(--mono); }
+  details.tarefa[open] > summary::before { content: "▾"; }
+  details.tarefa > summary .quando { font-weight: 400; color: var(--muted); font-size: .88rem; }
+  details.tarefa > .corpo { padding-top: 0; padding-bottom: 16px; }
+  ol.passos { margin: 0; padding-left: 22px; display: grid; gap: 8px; }
+  ol.passos > li { min-width: 0; }
+  ol.passos > li > p { margin: 0 0 6px; }
+  .cmd { min-width: 0; }
+  .cmd pre { margin: 0; background: var(--code); border-radius: 6px; padding: 10px 12px; overflow-x: auto; font-family: var(--mono); font-size: .84rem; line-height: 1.5; }
+  .cmd .onde { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-family: var(--mono); font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 4px; }
+  .cmd .onde button { flex: none; text-transform: none; letter-spacing: 0; font: 600 .75rem/1 "Segoe UI", sans-serif; padding: 5px 10px; border-radius: 5px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+  .nota { margin: 0; background: var(--warn-soft); border-left: 3px solid var(--warn); padding: 8px 12px; border-radius: 4px; font-size: .92rem; }
+  .dica { margin: 0; background: var(--accent-soft); border-left: 3px solid var(--accent); padding: 8px 12px; border-radius: 4px; font-size: .92rem; }
+  ul.nunca { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 8px; }
+  ul.nunca li { background: var(--bad-soft); border-left: 3px solid var(--bad); padding: 8px 12px; border-radius: 4px; }
+  ul.links { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+  a { color: var(--accent); }
+  p { margin: 0; }
+  button:focus-visible, summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<div class="topo"><div class="topo-in">
+  <h1>DCMonitor · operação</h1>
+  <div class="ambiente" role="group" aria-label="Ambiente">
+    <button type="button" data-amb="teste" aria-pressed="false">Teste (WSL)</button>
+    <button type="button" data-amb="servidor" aria-pressed="false">Servidor</button>
+  </div>
+</div></div>
+
+<main>
+  <p class="intro">Referência rápida do que fazer no dia a dia. A chave no topo troca endereços, pasta e comandos entre o teste na sua máquina e o servidor. Os detalhes de cada assunto estão nos documentos listados no fim.</p>
+
+  <section class="bloco">
+    <h2>Endereços e logins</h2>
+    <div class="corpo tabela">
+      <table>
+        <thead><tr><th>O quê</th><th>Endereço</th><th>Usuário</th><th>Senha</th></tr></thead>
+        <tbody>
+          <tr><td><b>Cadastro de placas e senhas MQTT</b></td><td><code>https://<span class="v" data-v="web"></span>:1880/admin/</code></td><td><code>cadastro</code></td><td>a que gerou <code>CADASTRO_ADMIN_PASSWORD_HASH</code></td></tr>
+          <tr><td>Editor do Node-RED (fluxos)</td><td><code>https://<span class="v" data-v="web"></span>:1880/</code></td><td><code>admin</code></td><td>a que gerou <code>NODE_RED_ADMIN_PASSWORD_HASH</code></td></tr>
+          <tr><td>Grafana (painéis)</td><td><code>http://<span class="v" data-v="web"></span>:3000</code></td><td><code>GRAFANA_ADMIN_USER</code></td><td><code>GRAFANA_ADMIN_PASSWORD</code></td></tr>
+          <tr><td>InfluxDB (dados)</td><td><code>http://<span class="v" data-v="web"></span>:8086</code></td><td><code>INFLUXDB_ADMIN_USER</code></td><td><code>INFLUXDB_ADMIN_PASSWORD</code></td></tr>
+          <tr><td>n8n (contingência)</td><td><code>http://<span class="v" data-v="web"></span>:5678</code></td><td colspan="2">criado no primeiro acesso</td></tr>
+          <tr><td>MQTT das placas (TLS)</td><td><code><span class="v" data-v="mqtt"></span>:8883</code></td><td><code>device_id</code></td><td>gerada na página de cadastro</td></tr>
+        </tbody>
+      </table>
+      <p class="dica">Usuários e senhas citados estão no <code>.env</code> em <code><span class="v" data-v="dir"></span></code>. Os hashes do <code>.env</code> não são senhas: entre com a senha original usada para gerá-los. <i>Unauthorized</i> na página <code>/admin/</code> quase sempre é usuário <code>admin</code> no lugar de <code>cadastro</code>.</p>
+    </div>
+  </section>
+
+  <section class="bloco">
+    <h2>No dia a dia</h2>
+
+    <details class="tarefa">
+      <summary>Colocar uma placa nova <span class="quando">firmware, senha, nome, Zabbix</span></summary>
+      <div class="corpo"><ol class="passos">
+        <li><p>No Windows, confira que <code>ESP32/include/config.hpp</code> aponta para <code>MQTT_HOST = "<span class="v" data-v="mqtt"></span>"</code> e <code>MQTT_PORT = 8883</code>, e que <code>ESP32/include/ca_cert.hpp</code> é o gerado em <code><span class="v" data-v="dir"></span></code>. Os dois valem para todas as placas.</p></li>
+        <li><p>Apague a flash, grave e abra o monitor serial.</p>
+          <div class="cmd"><div class="onde">PowerShell · C:\GitHub\DCMonitor\ESP32</div><pre>pio run -t erase
+pio run -t upload
+pio device monitor -b 115200</pre></div></li>
+        <li><p>O serial mostra o ID (<code>esp32-XXXXXXXXXXXX</code>). Na página de cadastro, em <b>Placa nova</b>, digite o ID e clique em <b>Gerar senha</b>.</p></li>
+        <li><p>Clique em <b>Copiar linha</b>, cole no monitor serial e tecle Enter. A placa grava a senha, reinicia e publica. A senha não aparece de novo.</p></li>
+        <li><p>Na mesma página, dê nome à placa, escolha o local e clique em <b>Salvar alterações</b>.</p></li>
+        <li><p>No Zabbix (<code>10.32.8.57</code> e <code>10.32.8.69</code>), crie o host com o nome igual ao <code>device_id</code>, com os itens trapper <code>temp</code>, <code>umid</code>, <code>headindex</code> e <code>rssi</code>. No teste, só se o <code>.env</code> tiver <code>ZABBIX_SERVER</code> preenchido.</p></li>
+      </ol></div>
+    </details>
+
+    <details class="tarefa">
+      <summary>Dar nome ou mudar o local de uma placa <span class="quando">sem regravar</span></summary>
+      <div class="corpo">
+        <p>Na página de cadastro, edite o nome ou o local na linha da placa e clique em <b>Salvar alterações</b>. Locais novos são criados na seção de locais da mesma página. As medições seguintes já saem com o nome e o local novos no Grafana.</p>
+      </div>
+    </details>
+
+    <details class="tarefa">
+      <summary>Ver se as placas estão publicando</summary>
+      <div class="corpo">
+        <p>Três lugares mostram a mesma coisa: a página de cadastro (última leitura de cada placa, atualizada a cada 30 s), o painel <b>Situação das placas</b> do Grafana (laranja após 3 min sem dados, vermelho após 10 min) e o nó de debug do editor do Node-RED. Uma placa publica a cada ~60 s.</p>
+        <p class="dica">Placa parada: abra o monitor serial dela. <i>Sem credencial</i> = precisa de senha; <i>broker recusou a credencial</i> = senha revogada ou trocada; <i>MQTT indisponível</i> = rede ou firewall até a 8883.</p>
+      </div>
+    </details>
+
+    <details class="tarefa">
+      <summary>Trocar a senha de uma placa <span class="quando">senha vazada, placa reaproveitada</span></summary>
+      <div class="corpo"><ol class="passos">
+        <li><p>Na página de cadastro, clique em <b>Trocar senha</b> na linha da placa (dois cliques). A senha antiga deixa de valer na hora.</p></li>
+        <li><p>A placa só aceita senha quando não tem nenhuma: apague a flash e grave de novo, depois cole a linha nova no monitor serial.</p>
+          <div class="cmd"><div class="onde">PowerShell · C:\GitHub\DCMonitor\ESP32</div><pre>pio run -t erase
+pio run -t upload
+pio device monitor -b 115200</pre></div></li>
+      </ol></div>
+    </details>
+
+    <details class="tarefa">
+      <summary>Tirar uma placa de serviço <span class="quando">perdida, defeituosa, desativada</span></summary>
+      <div class="corpo">
+        <p>Na página de cadastro, clique em <b>Revogar</b> na linha da placa (dois cliques). Ela perde o acesso ao broker imediatamente. Se não vai voltar, apague também o nome e o local dela no cadastro e salve (a placa sai do arquivo), e desative o host no Zabbix.</p>
+      </div>
+    </details>
+
+    <details class="tarefa">
+      <summary>Ver o estado da stack e os logs</summary>
+      <div class="corpo">
+        <div class="cmd"><div class="onde">Linux · <span data-v="dir"></span></div><pre>cd <span data-v="dir"></span>
+<span data-v="dc"></span> ps --format '{{.Service}}  {{.Status}}'
+<span data-v="dc"></span> logs --tail=100 node-red
+<span data-v="dc"></span> logs -f mosquitto node-red</pre></div>
+        <p class="dica">Tudo deve estar <b>healthy</b>. Para reiniciar um serviço: <code><span data-v="dc"></span> restart node-red</code>.</p>
+      </div>
+    </details>
+
+    <details class="tarefa" data-so="teste">
+      <summary>Node-RED em loop depois de reiniciar o Windows <span class="quando">só no teste</span></summary>
+      <div class="corpo">
+        <p>Sintoma: <i>Certificado HTTPS ausente em /data/tls (ENOENT)</i>, com os arquivos presentes em <code>pki/node-red</code>. O Docker Desktop perde a montagem <code>:ro</code> no reinício. Recrie o container (fluxos, senhas e cadastro não se perdem):</p>
+        <div class="cmd"><div class="onde">WSL · <span data-v="dir"></span></div><pre>cd <span data-v="dir"></span>
+<span data-v="dc"></span> up -d --force-recreate node-red</pre></div>
+      </div>
+    </details>
+
+    <details class="tarefa">
+      <summary>Atualizar o código</summary>
+      <div class="corpo"><ol class="passos">
+        <li><p>Faça o backup (abaixo), traga a versão nova e suba.</p>
+          <div class="cmd"><div class="onde">Linux · <span data-v="dir"></span></div><pre>cd <span data-v="dir"></span>
+git pull
+<span data-v="dc"></span> up -d --build</pre></div></li>
+        <li><p>Se a atualização mudou <code>node-red/settings.js</code>, <code>flows.json</code> ou <code>flows_cred.json</code> (o CHANGELOG avisa em "Ação necessária"), recrie o volume do Node-RED. Cadastro e senhas das placas ficam fora dele e não se perdem.</p>
+          <div class="cmd"><div class="onde">Linux · <span data-v="dir"></span></div><pre><span data-v="dc"></span> stop node-red
+<span data-v="dc"></span> rm -f node-red
+<span data-v="sudo"></span>docker volume rm dcmonitor_node_red_data
+<span data-v="dc"></span> up -d --build node-red</pre></div></li>
+      </ol></div>
+    </details>
+
+    <details class="tarefa">
+      <summary>Backup <span class="quando">antes de atualizar e periodicamente</span></summary>
+      <div class="corpo">
+        <p>O essencial são três arquivos do host. Sem <code>dynamic-security.json</code>, todas as placas precisam de senha nova e regravação.</p>
+        <div class="cmd"><div class="onde">Linux · <span data-v="dir"></span></div><pre>cd <span data-v="dir"></span>
+mkdir -p backups
+cp cadastro/dispositivos.json backups/dispositivos-$(date +%F).json
+sudo tar czf backups/mqtt-seguranca-$(date +%F).tgz mqtt-seguranca</pre></div>
+        <p>Guarde o <code>.env</code> num cofre de senhas. O backup dos volumes (InfluxDB, Grafana, n8n) está em <code>docs/DEPLOY_PROD.md</code>, seção "Backup".</p>
+      </div>
+    </details>
+
+    <details class="tarefa">
+      <summary>Renovar os certificados <span class="quando">a cada ~2 anos (825 dias)</span></summary>
+      <div class="corpo"><ol class="passos">
+        <li><p>Ver quando vencem.</p>
+          <div class="cmd"><div class="onde">Linux · <span data-v="dir"></span></div><pre>openssl x509 -in pki/mosquitto/server.crt -noout -enddate
+openssl x509 -in pki/node-red/server.crt -noout -enddate</pre></div></li>
+        <li><p>Antes de vencer, devolva <code>pki/ca/ca.key</code> ao servidor (procedimento em <code>docs/DEPLOY_PROD.md</code>, "Chave da CA"), rode o script e reinicie. As placas não precisam ser regravadas.</p>
+          <div class="cmd"><div class="onde">Linux · <span data-v="dir"></span></div><pre>sudo bash scripts/gerar_certificados.sh
+<span data-v="dc"></span> restart mosquitto node-red</pre></div></li>
+        <li><p>Tire a chave do servidor de novo.</p></li>
+      </ol></div>
+    </details>
+  </section>
+
+  <section class="bloco">
+    <h2>Onde fica cada coisa</h2>
+    <div class="corpo tabela">
+      <table>
+        <thead><tr><th>Arquivo</th><th>O que é</th></tr></thead>
+        <tbody>
+          <tr><td><code>.env</code></td><td>segredos e configuração da stack; fora do Git</td></tr>
+          <tr><td><code>cadastro/dispositivos.json</code></td><td>nome e local de cada placa (editado pela página)</td></tr>
+          <tr><td><code>mqtt-seguranca/dynamic-security.json</code></td><td>credenciais das placas no broker (só hashes)</td></tr>
+          <tr><td><code>pki/ca/</code></td><td>a CA; <code>ca.key</code> fica fora do servidor, cifrada</td></tr>
+          <tr><td><code>pki/mosquitto/</code>, <code>pki/node-red/</code></td><td>certificados do broker (8883) e da página (1880)</td></tr>
+          <tr><td><code>ESP32/include/ca_cert.hpp</code></td><td>a CA dentro do firmware; gerado pelo script, copiado para o projeto do Windows</td></tr>
+          <tr><td><code>ESP32/include/config.hpp</code></td><td>Wi-Fi, endereço do broker e NTP do firmware; só no Windows, fora do Git</td></tr>
+        </tbody>
+      </table>
+      <p>Caminhos relativos a <code><span class="v" data-v="dir"></span></code>, menos os do firmware, que ficam em <code>C:\GitHub\DCMonitor</code>.</p>
+    </div>
+  </section>
+
+  <section class="bloco">
+    <h2>Nunca</h2>
+    <div class="corpo">
+      <ul class="nunca">
+        <li><code>docker compose down -v</code>: o <code>-v</code> apaga os volumes, com todos os dados do InfluxDB, Grafana e Node-RED.</li>
+        <li>Apagar <code>pki/ca/</code> ou perder <code>ca.key</code>: obriga a criar uma CA nova e regravar todas as placas.</li>
+        <li>Levar a CA de teste para o servidor: o servidor gera a própria PKI do zero.</li>
+        <li>Colocar <code>.env</code>, <code>config.hpp</code> ou senhas em commit, chat ou e-mail.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="bloco">
+    <h2>Documentação completa</h2>
+    <div class="corpo">
+      <ul class="links">
+        <li><a href="../INICIALIZACAO.md">INICIALIZACAO.md</a> — subir a plataforma no servidor, do zero</li>
+        <li><a href="DEPLOY_PROD.md">docs/DEPLOY_PROD.md</a> — firewall, NTP, backup, certificados, chave da CA, atualização</li>
+        <li><a href="../ESP32/README.md">ESP32/README.md</a> — firmware, provisionamento, mensagens do serial</li>
+        <li><a href="../node-red/README.md">node-red/README.md</a> — cadastro, credenciais, Zabbix</li>
+        <li><a href="GUIA_TESTE_WSL.html">docs/GUIA_TESTE_WSL.html</a> — lista do teste na sua máquina</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  "use strict";
+  const CHAVE = "dcmonitor-operacao-v1";
+  const AMBIENTES = {
+    teste: { web: "localhost", mqtt: "10.32.9.23", dir: "/FdctIoTPlatform/DCMonitor", dc: "sudo docker compose", sudo: "sudo " },
+    servidor: { web: "10.32.8.115", mqtt: "10.32.8.115", dir: "/IoTPlatform", dc: "docker compose", sudo: "" },
+  };
+  let atual = "teste";
+  try { if (AMBIENTES[localStorage.getItem(CHAVE)]) atual = localStorage.getItem(CHAVE); } catch (e) {}
+
+  function aplicar() {
+    const v = AMBIENTES[atual];
+    for (const el of document.querySelectorAll("[data-v]")) el.textContent = v[el.dataset.v];
+    for (const b of document.querySelectorAll("[data-amb]")) b.setAttribute("aria-pressed", String(b.dataset.amb === atual));
+    for (const el of document.querySelectorAll("[data-so]")) el.hidden = el.dataset.so !== atual;
+  }
+  for (const b of document.querySelectorAll("[data-amb]")) {
+    b.addEventListener("click", () => {
+      atual = b.dataset.amb;
+      try { localStorage.setItem(CHAVE, atual); } catch (e) {}
+      aplicar();
+    });
+  }
+
+  for (const bloco of document.querySelectorAll(".cmd")) {
+    const pre = bloco.querySelector("pre");
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = "Copiar";
+    b.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(pre.textContent);
+        b.textContent = "Copiado";
+      } catch (e) {
+        const r = document.createRange(); r.selectNodeContents(pre);
+        const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+        b.textContent = "Ctrl+C";
+      }
+      setTimeout(() => { b.textContent = "Copiar"; }, 1500);
+    });
+    bloco.querySelector(".onde").appendChild(b);
+  }
+
+  aplicar();
+})();
+</script>
+</body>
+</html>

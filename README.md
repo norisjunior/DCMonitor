@@ -141,6 +141,8 @@ docker compose pull
 docker compose up -d --build
 ```
 
+Referência rápida do dia a dia (endereços, logins, placa nova, troca de senha, backup), para abrir no navegador: [docs/GUIA_OPERACAO.html](docs/GUIA_OPERACAO.html).
+
 Deploy, backup, firewall e rollback: [docs/DEPLOY_PROD.md](docs/DEPLOY_PROD.md). Arquitetura e contrato MQTT: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) e [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md).
 
 ## Estrutura

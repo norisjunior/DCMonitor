@@ -192,6 +192,7 @@ sudo install -d -o 1000 -g 1000 ./cadastro</pre></div>
 docker compose logs node-red | grep -E 'Connected to broker|cadastro vazio'</pre></div>
         <p class="esperado">Esperado: <b>credenciais base criadas</b>, <b>Connected to broker</b> e <b>criando cadastro vazio</b>.</p>
         <p class="dica">Se o node-red não sobe: <code>docker compose logs node-red | tail -30</code>. Mensagens sobre certificado ou <code>CADASTRO_ADMIN_PASSWORD_HASH</code> apontam o que falta.</p>
+        <p class="nota">Depois de reiniciar o Windows ou o Docker Desktop, o node-red pode entrar em loop com <i>Certificado HTTPS ausente em /data/tls (ENOENT)</i>, mesmo com os arquivos em <code>pki/node-red</code>. O Docker Desktop monta pastas do WSL marcadas como <code>:ro</code> por uma cópia intermediária, que volta vazia após o reinício. Recrie o container: <code>docker compose up -d --force-recreate node-red</code>. No servidor (Docker nativo) isso não acontece.</p>
       </div></li>
     </ol>
   </section>
