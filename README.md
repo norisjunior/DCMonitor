@@ -101,7 +101,7 @@ pio run -t upload
 pio device monitor
 ```
 
-O ESP32 usa DHT22 no GPIO 25 e publica a cada ~60 segundos, em deep sleep entre ciclos. Na primeira vez, a placa mostra `Sem credencial` e imprime o próprio ID no monitor serial: gere a senha em `/admin/` ("Placa nova: ID mostrado na serial") e cole no serial a linha `credencial <device_id> <senha>`. Ao atualizar o firmware, ajuste `VERSAO_FIRMWARE` no seu `config.hpp` (atual: `1.6.0`). Veja [ESP32/README.md](ESP32/README.md).
+O ESP32 usa DHT22 no GPIO 25 e publica a cada ~60 segundos, em deep sleep entre ciclos. Na primeira vez, a placa mostra `Sem credencial` e imprime o próprio ID no monitor serial: gere a senha em `/admin/` ("Placa nova: ID mostrado na serial") e cole no serial a linha `credencial <device_id> <senha>`. Ao atualizar o firmware, ajuste `VERSAO_FIRMWARE` no seu `config.hpp` (atual: `1.6.1`). Veja [ESP32/README.md](ESP32/README.md).
 
 ## Teste rápido sem hardware
 
