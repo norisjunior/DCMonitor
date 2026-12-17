@@ -6,7 +6,7 @@ Mantido pela skill `documentation`.
 
 ---
 
-## [2026-12-17] — MAC address na serial do ESP32 (firmware 1.6.1)
+## [2026-12-17b] — MAC address na serial do ESP32 (firmware 1.6.1)
 
 ### Adicionado
 
@@ -17,6 +17,14 @@ Mantido pela skill `documentation`.
 ### Alterado
 
 - `ESP32/include/config.example.hpp` — `VERSAO_FIRMWARE` para `1.6.1`. O `device_id`, os tópicos e as senhas já emitidas não mudam
+
+---
+
+## [2026-12-17] — IP fixo da máquina de teste
+
+### Alterado
+
+- `docs/GUIA_TESTE_WSL.html` e `docs/GUIA_OPERACAO.html` — a máquina de teste no WSL passou a ter IP fixo, `10.32.8.237` (antes `10.32.9.23`); o guia de teste ganhou uma dica de como reemitir os certificados com a mesma CA quando o IP mudar
 
 ---
 
