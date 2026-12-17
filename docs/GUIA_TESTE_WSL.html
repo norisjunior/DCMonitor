@@ -72,7 +72,7 @@
 
 <main>
   <div class="intro">
-    <p>Ambiente de teste na sua máquina (<code>10.32.9.23</code>), com os quatro PRs juntos (branch <code>feat/https-node-red</code>). O ambiente atual do servidor continua no ar durante todo o teste: ele usa a porta 1883 e o novo usa a 8883. Na sua máquina, a stack usa as portas normais dos serviços; o que ocupar essas portas é parado na fase 4.</p>
+    <p>Ambiente de teste na sua máquina (<code>10.32.8.237</code>), com os quatro PRs juntos (branch <code>feat/https-node-red</code>). O ambiente atual do servidor continua no ar durante todo o teste: ele usa a porta 1883 e o novo usa a 8883. Na sua máquina, a stack usa as portas normais dos serviços; o que ocupar essas portas é parado na fase 4.</p>
     <p>As marcações ficam salvas neste navegador. Clique no título de uma fase para recolhê-la.</p>
   </div>
 
@@ -111,13 +111,14 @@ git log --oneline -1</pre></div>
     <ol class="passos">
       <li data-id="t-gerar"><input type="checkbox" aria-label="feito"><div class="txt">
         <p>Gerar a CA de teste e os certificados do broker e do Node-RED com o IP da sua máquina.</p>
-        <div class="cmd"><div class="onde">WSL · /FdctIoTPlatform/DCMonitor</div><pre>sudo MQTT_TLS_IPS="10.32.9.23" bash scripts/gerar_certificados.sh</pre></div>
+        <div class="cmd"><div class="onde">WSL · /FdctIoTPlatform/DCMonitor</div><pre>sudo MQTT_TLS_IPS="10.32.8.237" bash scripts/gerar_certificados.sh</pre></div>
+        <p class="dica">Se o IP da máquina mudar, rode o mesmo comando com o IP novo e reinicie o mosquitto (<code>sudo docker compose restart mosquitto</code>). A CA é reaproveitada, então o navegador continua confiando e o <code>ca_cert.hpp</code> não muda; na placa, troque só o <code>MQTT_HOST</code> (fase 8) e grave de novo.</p>
       </div></li>
       <li data-id="t-san"><input type="checkbox" aria-label="feito"><div class="txt">
         <p>Conferir os nomes no certificado.</p>
         <div class="cmd"><div class="onde">WSL · /FdctIoTPlatform/DCMonitor</div><pre>openssl x509 -in pki/mosquitto/server.crt -noout -ext subjectAltName
 ls -ln pki/mosquitto/server.key pki/node-red/server.key</pre></div>
-        <p class="esperado">Esperado: <b>DNS:localhost</b>, <b>DNS:10.32.9.23</b>, <b>IP Address:10.32.9.23</b>; chaves com dono <b>1883</b> e <b>1000</b>.</p>
+        <p class="esperado">Esperado: <b>DNS:localhost</b>, <b>DNS:10.32.8.237</b>, <b>IP Address:10.32.8.237</b>; chaves com dono <b>1883</b> e <b>1000</b>.</p>
       </div></li>
       <li data-id="t-dirs"><input type="checkbox" aria-label="feito"><div class="txt">
         <p>Criar os diretórios de credenciais MQTT e do cadastro.</p>
@@ -217,7 +218,7 @@ sudo cp pki/ca/ca.crt "$DESTINO/dcmonitor-ca-teste.crt" && ls -l "$DESTINO/dcmon
       </div></li>
       <li data-id="w-porta"><input type="checkbox" aria-label="feito"><div class="txt">
         <p>Testar a porta pelo IP da rede.</p>
-        <div class="cmd"><div class="onde">PowerShell</div><pre>Test-NetConnection 10.32.9.23 -Port 8883</pre></div>
+        <div class="cmd"><div class="onde">PowerShell</div><pre>Test-NetConnection 10.32.8.237 -Port 8883</pre></div>
         <p class="esperado">Esperado: <b>TcpTestSucceeded : True</b>.</p>
       </div></li>
       <li data-id="w-pagina"><input type="checkbox" aria-label="feito"><div class="txt">
@@ -262,7 +263,7 @@ sudo cp pki/ca/ca.crt "$DESTINO/dcmonitor-ca-teste.crt" && ls -l "$DESTINO/dcmon
       </div></li>
       <li data-id="b-config"><input type="checkbox" aria-label="feito"><div class="txt">
         <p>Ajustar o <code>ESP32/include/config.hpp</code> local (pode apagar <code>MQTT_USERNAME</code> e <code>MQTT_PASSWORD</code>, que não são mais usados):</p>
-        <div class="cmd"><div class="onde">config.hpp</div><pre>constexpr char MQTT_HOST[] = "10.32.9.23";
+        <div class="cmd"><div class="onde">config.hpp</div><pre>constexpr char MQTT_HOST[] = "10.32.8.237";
 constexpr uint16_t MQTT_PORT = 8883;
 constexpr char NTP_SERVIDOR[] = "pool.ntp.org";
 constexpr char VERSAO_FIRMWARE[] = "1.6.0";</pre></div>
@@ -281,7 +282,7 @@ pio device monitor</pre></div>
       </div></li>
       <li data-id="b-publicou"><input type="checkbox" aria-label="feito"><div class="txt">
         <p>Acompanhar o primeiro ciclo no serial.</p>
-        <p class="esperado">Esperado: <b>Conectando ao MQTT 10.32.9.23:8883 (TLS)</b>, <b>Publicado em fdctmon/&lt;ID&gt;/data</b> e, em seguida, o deep sleep de 60 s.</p>
+        <p class="esperado">Esperado: <b>Conectando ao MQTT 10.32.8.237:8883 (TLS)</b>, <b>Publicado em fdctmon/&lt;ID&gt;/data</b> e, em seguida, o deep sleep de 60 s.</p>
         <p class="dica">Se aparecer <i>credencial recusada</i>: confira se a linha colada é a última gerada. <i>MQTT indisponível</i>: refaça o teste de porta da fase 6.</p>
       </div></li>
       <li data-id="b-cadastro"><input type="checkbox" aria-label="feito"><div class="txt">

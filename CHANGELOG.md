@@ -6,6 +6,14 @@ Mantido pela skill `documentation`.
 
 ---
 
+## [2026-12-17] — IP fixo da máquina de teste
+
+### Alterado
+
+- `docs/GUIA_TESTE_WSL.html` e `docs/GUIA_OPERACAO.html` — a máquina de teste no WSL passou a ter IP fixo, `10.32.8.237` (antes `10.32.9.23`); o guia de teste ganhou uma dica de como reemitir os certificados com a mesma CA quando o IP mudar
+
+---
+
 ## [2026-11-26] — Guia de teste no WSL
 
 ### Adicionado

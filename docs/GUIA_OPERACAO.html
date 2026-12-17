@@ -258,7 +258,7 @@ openssl x509 -in pki/node-red/server.crt -noout -enddate</pre></div></li>
   "use strict";
   const CHAVE = "dcmonitor-operacao-v1";
   const AMBIENTES = {
-    teste: { web: "localhost", mqtt: "10.32.9.23", dir: "/FdctIoTPlatform/DCMonitor", dc: "sudo docker compose", sudo: "sudo " },
+    teste: { web: "localhost", mqtt: "10.32.8.237", dir: "/FdctIoTPlatform/DCMonitor", dc: "sudo docker compose", sudo: "sudo " },
     servidor: { web: "10.32.8.115", mqtt: "10.32.8.115", dir: "/IoTPlatform", dc: "docker compose", sudo: "" },
   };
   let atual = "teste";
