@@ -56,7 +56,7 @@ Edite `include/config.hpp` com Wi-Fi, broker, GPIO, tempo de sono, servidor NTP 
 - Não há usuário nem senha MQTT no `config.hpp`: `MQTT_USERNAME` e `MQTT_PASSWORD` saíram. O usuário é o `device_id`; a senha vem da serial.
 - `NTP_SERVIDOR`: o servidor do DCMonitor, que serve hora às placas (chrony; veja `docs/DEPLOY_PROD.md`). A hora serve só ao display; o TLS não depende dela.
 
-Como o `config.hpp` é local, uma atualização do repositório não muda a configuração nem a versão que a placa informa. Ao gravar o firmware 1.6.0, compare seu `config.hpp` com `config.example.hpp`: remova `MQTT_USERNAME` e `MQTT_PASSWORD` e ajuste `MQTT_PORT` para `8883`, `NTP_SERVIDOR` para o servidor do DCMonitor e `VERSAO_FIRMWARE` para `"1.6.0"`.
+Como o `config.hpp` é local, uma atualização do repositório não muda a configuração nem a versão que a placa informa. Ao atualizar de uma versão anterior à 1.6.0, compare seu `config.hpp` com `config.example.hpp`: remova `MQTT_USERNAME` e `MQTT_PASSWORD` e ajuste `MQTT_PORT` para `8883` e `NTP_SERVIDOR` para o servidor do DCMonitor. Em qualquer atualização, ajuste `VERSAO_FIRMWARE` para a versão do exemplo (atual: `"1.6.1"`, que só acrescenta o MAC na serial).
 
 ### Certificado da CA (`ca_cert.hpp`)
 
@@ -75,15 +75,22 @@ pio run -t upload
 pio device monitor
 ```
 
-Monitor serial: 115200 baud. Com TLS, o firmware ocupa cerca de 74,5 % da flash.
+Monitor serial: 115200 baud. Com TLS, o firmware ocupa cerca de 74,6 % da flash.
 
-Ao conectar ao Wi-Fi, o monitor serial mostra o endereço recebido, por exemplo:
+A cada ciclo o monitor serial mostra o MAC da placa e, ao conectar ao Wi-Fi, o endereço recebido, por exemplo:
 
 ```text
+[INFO] Conectando ao Wi-Fi REDE (MAC B0:CB:D8:C0:B4:18)...
 [INFO] Wi-Fi conectado em 1840 ms. IP: 10.32.8.120
 ```
 
 Na lista de leases do DHCP a placa aparece pelo próprio `device_id`, e não pelo nome padrão do fabricante — útil quando há várias na mesma rede.
+
+### MAC address
+
+Para achar a placa no access point, no switch ou numa reserva de DHCP, use o MAC impresso na serial: na partida a frio (`[INFO] Dispositivo: ... | MAC: ...`), nas instruções de credencial e na linha `Conectando ao Wi-Fi` de todo ciclo. Como a placa dorme entre ciclos (`TEMPO_SONO_S`, 60 s por padrão), o MAC aparece em até um ciclo depois de abrir o monitor.
+
+O `device_id` não é o MAC: ele usa os mesmos 6 bytes na ordem inversa. A placa `esp32-18B4C0D8CBB0` tem o MAC `B0:CB:D8:C0:B4:18`. Para converter sem a serial, leia o ID de trás para frente, de dois em dois dígitos.
 
 ## Provisionamento
 
@@ -93,7 +100,7 @@ Uma placa nova, ou com a flash apagada, não tem senha MQTT. Nesse estado ela n�
 
    ```text
    [CREDENCIAL] Este dispositivo ainda não tem senha MQTT.
-   [CREDENCIAL] ID: esp32-18B4C0D8CBB0
+   [CREDENCIAL] ID: esp32-18B4C0D8CBB0 | MAC: B0:CB:D8:C0:B4:18
    [CREDENCIAL] Gere a senha na página /admin/ do DCMonitor e cole aqui a linha indicada, no formato:
    credencial esp32-18B4C0D8CBB0 <senha>
    [CREDENCIAL] Tecle Enter para ver estas instruções de novo.
@@ -153,6 +160,7 @@ O firmware é o mesmo em todas as placas. O que as distingue vem do hardware:
 | O que | Valor | Origem |
 |---|---|---|
 | `device_id` | `esp32-18B4C0D8CBB0` | `ESP.getEfuseMac()` |
+| MAC Wi-Fi | `B0:CB:D8:C0:B4:18` | `esp_read_mac(ESP_MAC_WIFI_STA)`; os bytes do `device_id` na ordem inversa |
 | Tópicos MQTT | `fdctmon/{device_id}/data`, `/status` e `/cmd` (reservado) | derivados do `device_id` |
 | Usuário e client-id MQTT | `{device_id}` | derivados do `device_id`; o papel `disp-{device_id}` do broker vale só para esse usuário |
 | Senha MQTT | 32 caracteres | gerada em `/admin/`, colada na serial e gravada na NVS |

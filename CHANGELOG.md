@@ -6,6 +6,20 @@ Mantido pela skill `documentation`.
 
 ---
 
+## [2026-12-17b] — MAC address na serial do ESP32 (firmware 1.6.1)
+
+### Adicionado
+
+- `ESP32/src/DC_Comunicacao.hpp` — `macWifi`, o MAC da interface Wi-Fi lido do eFuse no boot
+- `ESP32/src/ESP32DC.ino` — o MAC aparece na partida a frio, nas instruções de credencial e na linha `Conectando ao Wi-Fi` de todo ciclo
+- `ESP32/README.md` — seção "MAC address": onde ver e como converter o `device_id` (mesmos bytes na ordem inversa)
+
+### Alterado
+
+- `ESP32/include/config.example.hpp` — `VERSAO_FIRMWARE` para `1.6.1`. O `device_id`, os tópicos e as senhas já emitidas não mudam
+
+---
+
 ## [2026-12-17] — IP fixo da máquina de teste
 
 ### Alterado
