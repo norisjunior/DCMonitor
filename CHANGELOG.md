@@ -6,6 +6,44 @@ Mantido pela skill `documentation`.
 
 ---
 
+## [2026-12-17] — IP fixo da máquina de teste
+
+### Alterado
+
+- `docs/GUIA_TESTE_WSL.html` e `docs/GUIA_OPERACAO.html` — a máquina de teste no WSL passou a ter IP fixo, `10.32.8.237` (antes `10.32.9.23`); o guia de teste ganhou uma dica de como reemitir os certificados com a mesma CA quando o IP mudar
+
+---
+
+## [2026-11-26] — Guia de teste no WSL
+
+### Adicionado
+
+- `docs/GUIA_TESTE_WSL.html` — lista marcável para testar a stack com TLS numa máquina WSL antes do servidor; referenciada em `docs/TESTING_LOCAL.md`
+- `docs/GUIA_OPERACAO.html` — referência rápida de operação (endereços, logins e tarefas do dia a dia), com chave entre o teste no WSL e o servidor; referenciada no `README.md`
+
+### Corrigido
+
+- `node-red/admin/index.html` — o painel da senha MQTT aparecia vazio ao abrir a página e o botão Fechar não o escondia (a classe `.painel-senha` vencia o atributo `hidden`)
+
+---
+
+## [2026-11-25c] — HTTPS no Node-RED
+
+### Adicionado
+
+- `scripts/gerar_certificados.sh` — emite também o certificado do Node-RED (`pki/node-red/`, chave com dono UID 1000) e se recusa a rodar quando a CA existe sem a chave
+- `node-red/settings.js` — porta 1880 só em HTTPS, certificado relido a cada 12 h
+- `docs/DEPLOY_PROD.md` — "Confiar na CA nos navegadores" e "Chave da CA" (tirar do servidor, cifrada, e devolver para renovar)
+
+### Alterado
+
+- `docker-compose.yml` — monta `NODERED_CERTS_DIR` em `/data/tls`; `NODE_EXTRA_CA_CERTS` e healthcheck em HTTPS
+- Endereços do Node-RED na documentação passam a `https://…:1880`; `docs/SECURITY.md`, `PROJECT_BRIEF.md` (D-030) e `docs/decision-log.md`
+
+**Ação necessária:** rode `sudo bash scripts/gerar_certificados.sh` de novo (gera `pki/node-red/`), acrescente `NODERED_CERTS_DIR=./pki/node-red` ao `.env`, recrie o volume `dcmonitor_node_red_data` (novo `settings.js`) e instale `pki/ca/ca.crt` nos computadores que acessam a página. Depois, tire `pki/ca/ca.key` do servidor.
+
+---
+
 ## [2026-11-25b] — Credencial MQTT por dispositivo, TLS e segundo Zabbix
 
 ### Adicionado
